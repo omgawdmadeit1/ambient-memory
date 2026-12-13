@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>x402 Docs Kit · Lvl X</title>
+  <meta name="description" content="README + integration Markdown for x402-paid APIs — DevRel deliverable." />
+  <style>
+    :root { --navy:#1b365d; --gold:#c4a35a; --paper:#f6f1e8; --ink:#1a1a1a; --muted:#5c5348; --border:#ddd4c4; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Georgia,serif; background:var(--paper); color:var(--ink); line-height:1.45; }
+    header { background:var(--navy); color:#fff; padding:22px 18px; }
+    header span { color:var(--gold); }
+    h1 { margin:6px 0 0; font-size:1.25rem; font-weight:normal; }
+    .wrap { max-width:920px; margin:0 auto; padding:18px 16px 48px; display:grid; gap:14px; }
+    @media (min-width:820px){ .wrap{ grid-template-columns:1fr 1fr; } .span-2{ grid-column:1/-1; } }
+    section { background:#fff; border:1px solid var(--border); padding:16px; }
+    h2 { margin:0 0 8px; font-size:1rem; color:var(--navy); }
+    label { font-size:0.82rem; color:var(--muted); display:block; margin:8px 0 4px; }
+    input, select, textarea { width:100%; font:inherit; padding:8px; border:1px solid var(--border); }
+    textarea { min-height:280px; font-size:0.8rem; }
+    button { cursor:pointer; font:inherit; padding:10px 12px; border:none; background:var(--navy); color:#fff; margin:8px 8px 0 0; }
+    .hint { font-size:0.8rem; color:var(--muted); }
+    a { color:var(--navy); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>Lvl X · <span>DevRel / docs niche</span></div>
+    <h1>README block + curl + mermaid for your x402 API — ship docs, not wallets.</h1>
+  </header>
+  <div class="wrap">
+    <section>
+      <h2>API facts</h2>
+      <label for="name">API name</label>
+      <input id="name" value="My Agent API" />
+      <label for="resource">Paid resource URL</label>
+      <input id="resource" value="https://api.example.com/v1/run" />
+      <label for="usd">USDC per call</label>
+      <input id="usd" type="number" step="0.0001" value="0.01" />
+      <label for="network">Network</label>
+      <select id="network">
+        <option value="base">Base USDC</option>
+        <option value="solana">Solana USDC</option>
+        <option value="dual">Dual rail</option>
+      </select>
+      <label for="pay_base">Base payTo (0x…)</label>
+      <input id="pay_base" placeholder="0x…" value="0x0000000000000000000000000000000000000001" />
+      <label for="pay_sol">Solana payTo</label>
+      <input id="pay_sol" placeholder="Base58" />
+      <button type="button" id="gen">Generate docs</button>
+      <button type="button" id="dl_md">Download INTEGRATION.md</button>
+    </section>
+    <section>
+      <h2>Also downloads</h2>
+      <p class="hint"><code>402-response.example.json</code> for your repo / Postman collection.</p>
+      <button type="button" id="dl_json">Download 402 example JSON</button>
+    </section>
+    <section class="span-2">
+      <h2>Preview</h2>
+      <textarea id="out" readonly></textarea>
+    </section>
+    <section class="span-2">
+      <p class="hint">
+        Docs / DevRel niche — sell “launch docs for your paid API” ($79–$199) as part of API go-live.
+        Not rails, merchant math, or agent scout kits. Pair with <a href="../x402-price-sheet/index.html">Price Sheet</a> for numbers only.
+      </p>
+    </section>
+  </div>
+  <script type="module">
+    import { buildReadmeSection } from "./lib/docs.mjs";
+
+    const $ = (id) => document.getElementById(id);
+
+    function gather() {
+      return buildReadmeSection({
+        apiName: $("name").value,
+        resourceUrl: $("resource").value,
+        usdPerCall: Number($("usd").value),
+        network: $("network").value,
+        payToBase: $("pay_base").value,
+        payToSolana: $("pay_sol").value,
+      });
+    }
+
+    function run() {
+      try {
+        const pack = gather();
+        window.__pack = pack;
+        $("out").value = pack.readme_markdown;
+      } catch (e) {
+        $("out").value = e.message;
+      }
+    }
+
+    $("gen").addEventListener("click", run);
+    $("dl_md").addEventListener("click", () => {
+      if (!window.__pack) run();
+      const blob = new Blob([window.__pack.readme_markdown], { type: "text/markdown" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "INTEGRATION.md";
+      a.click();
+    });
+    $("dl_json").addEventListener("click", () => {
+      if (!window.__pack) run();
+      const blob = new Blob([window.__pack.files["402-response.example.json"]], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "402-response.example.json";
+      a.click();
+    });
+    $("network").addEventListener("change", () => {
+      const n = $("network").value;
+      $("pay_base").disabled = n === "solana";
+      $("pay_sol").disabled = n === "base";
+    });
+    $("network").dispatchEvent(new Event("change"));
+    run();
+  </script>
+</body>
+</html>
