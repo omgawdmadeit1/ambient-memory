@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cipher Carousel</title>
+  <link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <h1>Cipher Carousel</h1>
+      <p>Spin the rings until every rune lines up with the target sigil.</p>
+    </div>
+    <nav>
+      <a href="earn.html">How this could earn</a>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <section class="panel">
+      <div class="hud">
+        <span>Puzzle <b id="level">1</b> / <b id="total">12</b></span>
+        <span>Moves <b id="moves">0</b></span>
+        <span>Score <b id="score">0</b></span>
+      </div>
+      <canvas id="board" width="520" height="520" aria-label="Rotating cipher rings"></canvas>
+      <p id="status" class="status">Click a ring to rotate it one step clockwise.</p>
+      <div class="actions">
+        <button type="button" id="hint">Hint (−30 score)</button>
+        <button type="button" id="reset">Reset puzzle</button>
+        <button type="button" id="next" hidden>Next puzzle</button>
+      </div>
+    </section>
+    <aside class="target-panel">
+      <h2>Target pattern</h2>
+      <canvas id="target" width="200" height="200" aria-hidden="true"></canvas>
+      <p class="fine">Match all eight runes on the outer, middle, and inner rings to the gold marks.</p>
+    </aside>
+  </main>
+
+  <footer class="fine">
+    Standalone browser game · static files only · <a href="earn.html">revenue ideas</a>
+  </footer>
+  <script type="module" src="src/game.js"></script>
+</body>
+</html>
