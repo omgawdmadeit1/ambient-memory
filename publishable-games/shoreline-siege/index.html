@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shoreline Siege</title>
+  <link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <h1>Shoreline Siege</h1>
+      <p>Place towers on the dunes and stop raiders before they reach the village fire.</p>
+    </div>
+    <nav><a href="earn.html">How this could earn</a></nav>
+  </header>
+
+  <main class="layout">
+    <section class="board-wrap">
+      <canvas id="field" width="800" height="480" aria-label="Tower defense beach"></canvas>
+      <p id="status" class="status">Wave 1 incoming — select a tower, then click a sand pad.</p>
+    </section>
+    <aside class="shop">
+      <div class="hud">
+        <span>Gold <b id="gold">120</b></span>
+        <span>Lives <b id="lives">18</b></span>
+        <span>Wave <b id="wave">1</b>/8</span>
+      </div>
+      <h2>Towers</h2>
+      <button type="button" class="pick active" data-type="archer">Longbow — 40g</button>
+      <button type="button" class="pick" data-type="cannon">Brine mortar — 70g</button>
+      <button type="button" class="pick" data-type="frost">Tide totem — 55g</button>
+      <p class="fine">Click a glowing pad to build or upgrade (+25g per level).</p>
+      <button type="button" id="start-wave">Start wave</button>
+      <button type="button" id="speed">Speed ×2</button>
+    </aside>
+  </main>
+  <footer class="fine">Standalone tower defense · <a href="earn.html">revenue ideas</a></footer>
+  <script type="module" src="src/game.js"></script>
+</body>
+</html>

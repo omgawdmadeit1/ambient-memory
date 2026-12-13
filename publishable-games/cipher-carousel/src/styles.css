@@ -1,0 +1,129 @@
+:root {
+  --bg: #0c0a12;
+  --panel: #161222;
+  --ink: #f4eeff;
+  --muted: #a89bc4;
+  --accent: #ffb347;
+  --ring: #6e5ad6;
+  --ok: #5dffa8;
+  font-family: system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: radial-gradient(ellipse at top, #1a1530 0%, var(--bg) 55%);
+  color: var(--ink);
+}
+
+.top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #2c2440;
+}
+
+.brand h1 { margin: 0 0 4px; font-size: 22px; }
+.brand p { margin: 0; color: var(--muted); font-size: 14px; }
+
+nav a {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+nav a:hover { text-decoration: underline; }
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 240px;
+  gap: 20px;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+@media (max-width: 760px) {
+  .layout { grid-template-columns: 1fr; }
+}
+
+.panel, .target-panel {
+  background: var(--panel);
+  border: 1px solid #2e2648;
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.hud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+#board {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  cursor: pointer;
+  background: #0f0c18;
+  border-radius: 50%;
+}
+
+.status {
+  text-align: center;
+  color: var(--muted);
+  min-height: 2.5em;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 14px;
+  background: var(--ring);
+  color: #fff;
+  font-weight: 600;
+}
+
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+#next { background: var(--ok); color: #062016; }
+
+.target-panel h2 {
+  margin: 0 0 10px;
+  font-size: 16px;
+}
+
+#target {
+  display: block;
+  margin: 0 auto 12px;
+  background: #0f0c18;
+  border-radius: 12px;
+}
+
+.fine {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+footer.fine {
+  text-align: center;
+  padding: 12px 16px 24px;
+}
+
+footer a { color: var(--accent); }
