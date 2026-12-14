@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>x402 Retry Recipes · Lvl X</title>
+  <style>
+    :root { --navy:#1b365d; --gold:#c4a35a; --paper:#f6f1e8; --ink:#1a1a1a; --muted:#5c5348; --border:#ddd4c4; }
+    body { margin:0; font-family: Georgia, serif; background:var(--paper); color:var(--ink); }
+    header { background:var(--navy); color:#fff; padding:20px 16px; }
+    header span { color:var(--gold); }
+    .wrap { max-width:960px; margin:0 auto; padding:16px; }
+    textarea { width:100%; min-height:100px; font:inherit; }
+    pre { background:#fff; border:1px solid var(--border); padding:10px; overflow:auto; max-height:220px; font-size:0.75rem; }
+    button { cursor:pointer; padding:8px 12px; background:var(--navy); color:#fff; border:none; margin:8px 4px 0 0; }
+    .tabs button.secondary { background:#5c5348; }
+    a { color:var(--navy); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>Lvl X · <span>buyer code</span></div>
+    <h1 style="margin:6px 0 0;font-size:1.25rem;font-weight:normal;">402 → PAYMENT_PROOF → retry templates (curl / fetch / Python)</h1>
+  </header>
+  <div class="wrap">
+    <p style="color:var(--muted);font-size:0.9rem;">Paste probe JSON. Downloads use placeholders only — no wallet on this page.</p>
+    <textarea id="json"></textarea>
+    <button id="go">Generate</button>
+    <button id="sample" class="secondary">Sample</button>
+    <div class="tabs">
+      <button data-tab="curl">curl.sh</button>
+      <button data-tab="fetch">client.mjs</button>
+      <button data-tab="python">client.py</button>
+      <button id="dl">Download active tab</button>
+    </div>
+    <pre id="out"></pre>
+    <p><a href="../x402-agent-playbook/index.html">Agent Playbook</a> for SKILL files · <a href="../../presell/index.html">Ten Send</a></p>
+  </div>
+  <script type="module">
+    import { normalizeProbe, renderCurl, renderFetch, renderPython } from "./lib/recipes.mjs";
+    let active = "curl";
+    let bundle = {};
+    const $ = (id) => document.getElementById(id);
+    const SAMPLE = { status: 402, accepts: [{ resource: "https://api.example.com/v1/run", network: "base", maxAmountRequired: "10000" }] };
+    function show() { $("out").textContent = bundle[active] || ""; }
+    $("go").onclick = () => {
+      try {
+        const ctx = normalizeProbe(JSON.parse($("json").value));
+        bundle = { curl: renderCurl(ctx), fetch: renderFetch(ctx), python: renderPython(ctx) };
+        show();
+      } catch (e) { alert(e.message); }
+    };
+    $("sample").onclick = () => { $("json").value = JSON.stringify(SAMPLE, null, 2); $("go").click(); };
+    document.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => { active = b.dataset.tab; show(); }));
+    $("dl").onclick = () => {
+      const names = { curl: "retry.sh", fetch: "client.mjs", python: "client.py" };
+      const blob = new Blob([bundle[active]], { type: "text/plain" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = names[active];
+      a.click();
+    };
+  </script>
+</body>
+</html>

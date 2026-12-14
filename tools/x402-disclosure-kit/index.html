@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>x402 Disclosure Kit · Lvl X</title>
+  <meta name="description" content="Payment terms, signup checkbox, and launch checklist for USDC x402 APIs — compliance niche." />
+  <style>
+    :root { --navy:#1b365d; --gold:#c4a35a; --paper:#f6f1e8; --ink:#1a1a1a; --muted:#5c5348; --border:#ddd4c4; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Georgia,serif; background:var(--paper); color:var(--ink); line-height:1.45; }
+    header { background:var(--navy); color:#fff; padding:22px 18px; }
+    header span { color:var(--gold); }
+    h1 { margin:6px 0 0; font-size:1.22rem; font-weight:normal; }
+    .wrap { max-width:900px; margin:0 auto; padding:18px 16px 48px; display:grid; gap:14px; }
+    section { background:#fff; border:1px solid var(--border); padding:16px; }
+    h2 { margin:0 0 8px; font-size:1rem; color:var(--navy); }
+    label { font-size:0.82rem; color:var(--muted); display:block; margin:8px 0 4px; }
+    input, select, textarea { width:100%; font:inherit; padding:8px; border:1px solid var(--border); }
+    textarea { min-height:220px; font-size:0.78rem; }
+    button { cursor:pointer; font:inherit; padding:10px 12px; border:none; background:var(--navy); color:#fff; margin:8px 8px 0 0; }
+    .hint { font-size:0.8rem; color:var(--muted); }
+    a { color:var(--navy); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>Lvl X · <span>compliance / buyer disclosures</span></div>
+    <h1>Payment terms + checkbox + checklist for USDC x402 APIs (template — not legal advice).</h1>
+  </header>
+  <div class="wrap">
+    <section>
+      <h2>Service</h2>
+      <label for="service">Service name</label>
+      <input id="service" value="Agent Inference API" />
+      <label for="operator">Operator legal name</label>
+      <input id="operator" value="Joseph Taylor / Lvl X" />
+      <label for="usd">USDC per call (optional)</label>
+      <input id="usd" type="number" step="0.0001" placeholder="leave blank = dynamic 402 pricing" />
+      <label for="email">Billing contact email</label>
+      <input id="email" type="email" value="support@lvlltd.com" />
+      <label for="refund">Refund policy</label>
+      <select id="refund">
+        <option value="none">Final on-chain (default)</option>
+        <option value="operator_discretion">Operator discretion</option>
+      </select>
+      <button type="button" id="gen">Generate</button>
+      <button type="button" id="dl_terms">Download TERMS-PAYMENTS.md</button>
+      <button type="button" id="dl_all">Download all text files</button>
+    </section>
+    <section>
+      <h2>Outputs</h2>
+      <p class="hint">TERMS-PAYMENTS.md · signup-checkbox.txt · footer-snippet.html · launch-checklist.md</p>
+      <label for="preview">Preview (terms)</label>
+      <textarea id="preview" readonly></textarea>
+    </section>
+    <section>
+      <p class="hint">
+        Compliance niche — not DevRel docs (PR #9), rails, merchant calculators, or scout kits.
+        Sell **“x402 payment disclosures pack”** ($49–$149); client still needs counsel review.
+      </p>
+    </section>
+  </div>
+  <script type="module">
+    import { buildDisclosurePack } from "./lib/disclosure.mjs";
+
+    const $ = (id) => document.getElementById(id);
+
+    function run() {
+      const usdRaw = $("usd").value.trim();
+      const pack = buildDisclosurePack({
+        serviceName: $("service").value,
+        operatorName: $("operator").value,
+        usdPerCall: usdRaw ? Number(usdRaw) : undefined,
+        contactEmail: $("email").value,
+        refundPolicy: $("refund").value,
+        networks: ["Base", "Solana"],
+      });
+      window.__pack = pack;
+      $("preview").value = pack.files["TERMS-PAYMENTS.md"];
+    }
+
+    function download(name, content, type) {
+      const blob = new Blob([content], { type });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+    }
+
+    $("gen").addEventListener("click", run);
+    $("dl_terms").addEventListener("click", () => {
+      if (!window.__pack) run();
+      download("TERMS-PAYMENTS.md", window.__pack.files["TERMS-PAYMENTS.md"], "text/markdown");
+    });
+    $("dl_all").addEventListener("click", () => {
+      if (!window.__pack) run();
+      for (const [name, body] of Object.entries(window.__pack.files)) {
+        setTimeout(() => download(name, body, "text/plain"), 50);
+      }
+    });
+    run();
+  </script>
+</body>
+</html>

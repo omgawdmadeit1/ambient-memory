@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>x402 OpenAPI Route Map · Lvl X</title>
+  <meta name="description" content="Paste OpenAPI 3 JSON, get per-route x402 gate plan and accepts templates." />
+  <style>
+    :root { --navy:#1b365d; --gold:#c4a35a; --paper:#f6f1e8; --ink:#1a1a1a; --muted:#5c5348; --border:#ddd4c4; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: Georgia, serif; background: var(--paper); color: var(--ink); line-height:1.45; }
+    header { background: var(--navy); color:#fff; padding:22px 18px; }
+    header span { color: var(--gold); }
+    h1 { margin:6px 0 0; font-size:1.25rem; font-weight: normal; }
+    .wrap { max-width:960px; margin:0 auto; padding:18px 16px 48px; display:grid; gap:14px; }
+    @media (min-width:860px) { .wrap { grid-template-columns:1fr 1fr; } .span-2 { grid-column:1/-1; } }
+    section { background:#fff; border:1px solid var(--border); padding:16px; }
+    h2 { margin:0 0 8px; font-size:1rem; color:var(--navy); }
+    label { font-size:0.82rem; color:var(--muted); display:block; margin:8px 0 4px; }
+    textarea, input { width:100%; font:inherit; padding:8px; border:1px solid var(--border); }
+    textarea { min-height:160px; }
+    button { cursor:pointer; font:inherit; padding:10px 12px; border:none; background:var(--navy); color:#fff; margin:8px 8px 0 0; }
+    button.secondary { background:#5c5348; }
+    table { width:100%; border-collapse:collapse; font-size:0.82rem; }
+    th, td { border:1px solid var(--border); padding:6px 8px; text-align:left; }
+    th { background:#f0ebe0; }
+    .tag-gate { color:#1a5c45; font-weight:bold; }
+    .tag-opt { color:var(--muted); }
+    pre { font-size:0.7rem; overflow:auto; max-height:220px; background:#f0ebe0; padding:10px; }
+    a { color:var(--navy); }
+    .hint { font-size:0.8rem; color:var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>Lvl X · <span>monetize the spec</span></div>
+    <h1>OpenAPI 3 → x402 gate plan (which routes to charge, with stub accepts[]).</h1>
+  </header>
+  <div class="wrap">
+    <section>
+      <h2>OpenAPI 3 JSON</h2>
+      <p class="hint">Export JSON from Swagger UI or Redocly. YAML not parsed in-browser in v1.</p>
+      <textarea id="spec"></textarea>
+      <label for="usd">USDC per gated call</label>
+      <input id="usd" type="number" step="0.0001" value="0.01" />
+      <label for="pay_base">Base payTo (optional)</label>
+      <input id="pay_base" placeholder="0x…" />
+      <label for="pay_sol">Solana payTo (optional)</label>
+      <input id="pay_sol" placeholder="Base58" />
+      <button type="button" id="map_btn">Build route map</button>
+      <button type="button" class="secondary" id="sample_btn">Load sample</button>
+    </section>
+    <section>
+      <h2>Summary</h2>
+      <p id="summary" class="hint">—</p>
+      <button type="button" id="dl_json">Download x402-route-map.json</button>
+    </section>
+    <section class="span-2">
+      <h2>Routes</h2>
+      <div style="overflow:auto">
+        <table>
+          <thead><tr><th>Priority</th><th>Method</th><th>Path</th><th>USD</th><th>Resource</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="span-2">
+      <h2>JSON</h2>
+      <pre id="out"></pre>
+    </section>
+    <section class="span-2">
+      <p class="hint">
+        Sell <strong>“x402 monetization map”</strong> for client OpenAPI specs ($49–$149).
+        Price calls with <a href="../x402-price-sheet/index.html">Price Sheet</a>;
+        ship with Scout Report (PR #5) + Accepts Composer (PR #4).
+        Need buyers? <a href="../../presell/index.html">Ten Send</a> ($19).
+      </p>
+    </section>
+  </div>
+  <script type="module">
+    import { buildRouteMap, parseOpenApi } from "./lib/map.mjs";
+
+    const $ = (id) => document.getElementById(id);
+    const SAMPLE = {
+      openapi: "3.0.3",
+      info: { title: "Agent API", version: "1.0.0" },
+      servers: [{ url: "https://api.example.com/v1" }],
+      paths: {
+        "/chat/completions": { post: { summary: "Chat", operationId: "chat" } },
+        "/models": { get: { summary: "List models" } },
+      },
+    };
+
+    function render(map) {
+      window.__map = map;
+      $("summary").textContent =
+        `${map.openapi_title}: ${map.summary.gate_candidates} gate candidate(s), ${map.summary.optional_reads} optional read(s) @ $${map.economics.usd_per_call}/call`;
+      $("rows").innerHTML = map.routes
+        .map(
+          (r) =>
+            `<tr><td class="${r.priority === "gate" ? "tag-gate" : "tag-opt"}">${r.priority}</td>` +
+            `<td>${r.method}</td><td><code>${r.path}</code></td><td>${r.suggested_retail_usd}</td>` +
+            `<td style="font-size:0.75rem">${r.resource}</td></tr>`,
+        )
+        .join("");
+      $("out").textContent = JSON.stringify(map, null, 2);
+    }
+
+    function run() {
+      try {
+        const spec = parseOpenApi($("spec").value.trim());
+        const map = buildRouteMap(spec, {
+          usdPerCall: Number($("usd").value) || 0.01,
+          payToBase: $("pay_base").value.trim() || undefined,
+          payToSolana: $("pay_sol").value.trim() || undefined,
+        });
+        render(map);
+      } catch (e) {
+        $("summary").textContent = e.message;
+        $("rows").innerHTML = "";
+        $("out").textContent = "";
+      }
+    }
+
+    $("map_btn").addEventListener("click", run);
+    $("sample_btn").addEventListener("click", () => {
+      $("spec").value = JSON.stringify(SAMPLE, null, 2);
+      run();
+    });
+    $("dl_json").addEventListener("click", () => {
+      if (!window.__map) run();
+      const blob = new Blob([JSON.stringify(window.__map, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "x402-route-map.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+  </script>
+</body>
+</html>

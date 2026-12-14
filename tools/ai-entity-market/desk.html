@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Research desk · AI Entity Market</title>
+  <meta name="description" content="Paste an agent job; get the cheapest cited catalog path for model, data, tool, and payment. Compare only." />
+  <link rel="stylesheet" href="./shared.css" />
+  <link rel="stylesheet" href="../../checkout/common.css" />
+  <style>
+    .desk-layout { max-width: 880px; margin: 0 auto; padding: 20px 16px 56px; display: grid; gap: 18px; }
+    textarea#job {
+      width: 100%;
+      min-height: 140px;
+      font: inherit;
+      padding: 12px;
+      border: 1px solid var(--border);
+      background: #fffdf8;
+      resize: vertical;
+    }
+    button.primary {
+      cursor: pointer;
+      font: inherit;
+      padding: 12px 18px;
+      border: none;
+      background: var(--navy);
+      color: #fff;
+    }
+    button.primary:hover { filter: brightness(1.08); }
+    .path-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--gold);
+      padding: 14px 16px;
+    }
+    .path-card h3 { margin: 0 0 6px; font-size: 1rem; color: var(--navy); }
+    .path-card .role {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .path-card .cheaper-line { font-size: 1.2rem; color: var(--navy); margin: 6px 0; }
+    .path-card .typical-line { font-size: 0.85rem; color: var(--muted); }
+    .path-card .match,
+    .path-card .desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+    .path-card .desc { margin-top: 4px; }
+    .badge {
+      font-size: 0.68rem;
+      background: #f0e8d8;
+      padding: 2px 6px;
+      border: 1px solid var(--border);
+    }
+    .cites a { font-size: 0.78rem; margin-right: 10px; }
+    nav.top { max-width: 1100px; margin: 0 auto; padding: 10px 16px 0; font-size: 0.9rem; }
+    nav.top a { color: var(--navy); }
+    #empty-hint { color: var(--muted); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <nav class="top" aria-label="Site">
+    <a href="./index.html">← Full catalog</a>
+  </nav>
+  <header>
+    <div>Lvl X · AI Entity Market · <span>Research desk</span></div>
+    <h1>Paste the job. Get the cheapest cited path.</h1>
+    <p>One row each for <strong>model</strong>, <strong>data</strong>, <strong>tool</strong>, and <strong>payment</strong> — pulled from the same <code>items.json</code> shelf. No checkout, no wallet, no invented usage math.</p>
+  </header>
+
+  <div class="desk-layout">
+    <section class="checkout-bar">
+      <a class="btn-buy" href="https://buy.stripe.com/5kQ28rcYN4QS7OP6mtgUM0l">Custom research report — $29</a>
+      <p>Live card checkout. You submit your question at pay; Joseph emails a written, cited comparison within <strong>24 hours</strong> from <code>lvl-research@agentmail.to</code>. The free desk above stays free — no invented metrics.</p>
+    </section>
+    <section class="path-card" style="border-left-color: var(--navy);">
+      <label for="job"><strong>Job brief</strong> (what the agent must do)</label>
+      <textarea id="job" placeholder="Example: Build an MCP tool server that stores user state in Postgres, calls Grok for code, and sells a $1 skill via x402 USDC."></textarea>
+      <button type="button" class="primary" id="plan-btn">Find cheapest cited path</button>
+      <p id="empty-hint" style="margin: 12px 0 0;"></p>
+    </section>
+
+    <div id="results" aria-live="polite"></div>
+  </div>
+
+  <footer class="site-footer">
+    Match = keyword overlap with catalog rows, not a forecast. Edit paths in <code>lib/items.json</code>.
+  </footer>
+
+  <script type="module" src="./desk.mjs"></script>
+</body>
+</html>

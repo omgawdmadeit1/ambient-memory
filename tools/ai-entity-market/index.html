@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Entity Market · Lvl X</title>
+  <meta name="description" content="Walmart for AI entities: browse models, tools, data, memory, payments, and listings with cited typical vs cheaper prices. Comparison only — no checkout." />
+  <style>
+    :root {
+      --navy: #1b365d;
+      --gold: #c4a35a;
+      --paper: #f6f1e8;
+      --ink: #1a1a1a;
+      --muted: #5c5348;
+      --border: #ddd4c4;
+      --save: #1a5c45;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 22px 18px 20px;
+    }
+    header span { color: var(--gold); }
+    header h1 { margin: 8px 0 0; font-size: 1.45rem; font-weight: normal; }
+    header p { margin: 10px 0 0; font-size: 0.95rem; max-width: 44rem; opacity: 0.95; }
+    .bar {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 16px 16px 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    #search {
+      flex: 1;
+      min-width: 200px;
+      max-width: 420px;
+      font: inherit;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      background: #fffdf8;
+    }
+    #category-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .filter {
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.82rem;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--navy);
+    }
+    .filter.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+    .disclaimer {
+      max-width: 1100px;
+      margin: 12px auto 0;
+      padding: 0 16px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .meta {
+      max-width: 1100px;
+      margin: 8px auto 0;
+      padding: 0 16px 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 8px 16px 56px;
+    }
+    #grid {
+      display: grid;
+      gap: 14px;
+    }
+    @media (min-width: 720px) {
+      #grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (min-width: 1050px) {
+      #grid { grid-template-columns: 1fr 1fr 1fr; }
+    }
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card header {
+      background: none;
+      color: var(--muted);
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      color: var(--navy);
+    }
+    .desc { margin: 0; font-size: 0.9rem; color: var(--muted); flex: 1; }
+    .prices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .col {
+      border: 1px solid var(--border);
+      padding: 10px;
+      background: #fffdf8;
+    }
+    .col.cheaper { border-color: var(--gold); }
+    .label {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .amount {
+      display: block;
+      font-size: 1.15rem;
+      color: var(--navy);
+      margin: 4px 0 2px;
+    }
+    .unit { font-size: 0.75rem; color: var(--muted); display: block; }
+    .src {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 0.72rem;
+      color: var(--navy);
+    }
+    .src.estimated { color: var(--muted); font-style: italic; }
+    .save {
+      display: block;
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: var(--save);
+      font-weight: bold;
+    }
+    .badge {
+      font-size: 0.68rem;
+      background: #f0e8d8;
+      padding: 2px 6px;
+      border: 1px solid var(--border);
+    }
+    .note {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-left: 3px solid var(--gold);
+      padding-left: 8px;
+    }
+    .error { color: #8b1a1a; }
+    footer {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 16px 32px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer a { color: var(--navy); }
+  </style>
+</head>
+<body>
+  <nav style="max-width:1100px;margin:0 auto;padding:10px 16px 0;font-size:0.9rem;" aria-label="Site">
+    <a href="./desk.html" style="color:#1b365d;font-weight:bold;">Research desk</a>
+    <span style="color:#5c5348;"> · daily cheapest-path planner</span>
+  </nav>
+  <header>
+    <div>Lvl X · sku-race · <span>AI Entity Market</span></div>
+    <h1>One Walmart-shaped shelf for autonomous software</h1>
+    <p>Joseph Taylor’s ask: models, tools, data, memory, payments, and listings — each row shows a <strong>typical shop</strong> list price next to a <strong>cheaper route</strong> we can cite. Browse and compare only; nothing here charges a card or wallet.</p>
+  </header>
+
+  <div class="bar">
+    <input id="search" type="search" placeholder="Search shelves (e.g. x402, Pinecone, Sonnet…)" autocomplete="off" />
+    <div id="category-filters" role="toolbar" aria-label="Categories"></div>
+  </div>
+  <p id="disclaimer" class="disclaimer"></p>
+  <p class="meta" id="result-count">Loading…</p>
+
+  <main>
+    <div id="grid" aria-live="polite"></div>
+  </main>
+
+  <footer>
+    Built in <a href="https://github.com/omgawdmadeit1/sku-race">sku-race</a> ·
+    Data: <code>tools/ai-entity-market/lib/items.json</code> ·
+    Daily tool: <a href="./desk.html">Research desk</a> ·
+    Related: <a href="../x402-catalog-sheet/">x402 Catalog Sheet</a>,
+    <a href="../x402-price-sheet/">x402 Price Sheet</a>.
+    Verified prices cite vendor pages; rows marked <em>estimated</em> are illustrative.
+  </footer>
+
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>

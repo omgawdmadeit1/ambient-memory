@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>x402 Well-Known Normalizer · Lvl X</title>
+  <meta name="description" content="Turn .well-known/x402 or registry JSON into accepts[] deploy manifests. No wallet." />
+  <style>
+    :root {
+      --navy: #1b365d;
+      --gold: #c4a35a;
+      --paper: #f6f1e8;
+      --ink: #1a1a1a;
+      --muted: #5c5348;
+      --border: #ddd4c4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    header { background: var(--navy); color: #fff; padding: 22px 18px; }
+    header span { color: var(--gold); }
+    header h1 { margin: 6px 0 0; font-size: 1.35rem; font-weight: normal; }
+    .layout { max-width: 920px; margin: 0 auto; padding: 22px 16px 48px; display: grid; gap: 16px; }
+    section { background: #fff; border: 1px solid var(--border); padding: 16px; }
+    h2 { margin: 0 0 8px; font-size: 1rem; color: var(--navy); }
+    input, textarea {
+      width: 100%;
+      font: inherit;
+      padding: 8px;
+      border: 1px solid var(--border);
+    }
+    textarea { min-height: 200px; font-family: ui-monospace, monospace; font-size: 0.78rem; }
+    button {
+      margin-top: 8px;
+      background: var(--navy);
+      color: #fff;
+      border: none;
+      padding: 10px 14px;
+      cursor: pointer;
+    }
+    pre {
+      background: #f3ede3;
+      padding: 12px;
+      overflow: auto;
+      font-size: 0.75rem;
+      max-height: 360px;
+    }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>Lvl X · <span>payment rails</span></div>
+    <h1>x402 Well-Known Normalizer</h1>
+  </header>
+  <main class="layout">
+    <section>
+      <h2>Merchant base URL</h2>
+      <input id="base" type="url" value="https://lvlltd.com" />
+      <p class="muted">For skill challenge URLs when the paste omits full resources.</p>
+    </section>
+    <section>
+      <h2>Paste JSON</h2>
+      <textarea id="input" spellcheck="false"></textarea>
+      <button type="button" id="run">Normalize</button>
+      <button type="button" id="sample">Sample skills manifest</button>
+    </section>
+    <section>
+      <h2>Deploy manifest</h2>
+      <pre id="out">—</pre>
+      <button type="button" id="dl">Download normalized-manifest.json</button>
+    </section>
+    <p class="muted">Live <code>/.well-known/x402</code> fetch: use CLI <code>normalize.mjs https://host</code> (no CORS). No spend.</p>
+  </main>
+  <script type="module">
+    import { buildDeployManifest, normalizeDocument } from "./lib/normalize.mjs";
+
+    const sample = {
+      name: "LVL Skill Market",
+      url: "https://lvlltd.com",
+      skills: [
+        {
+          id: "agent-x402-first-buy",
+          name: "Agent x402 First Buy",
+          x402: {
+            challenge: "https://lvlltd.com/api/pay?skill=agent-x402-first-buy",
+            network: "base",
+            payTo: "0x8E51309870394f79574452A52A3c916622f0c4d1",
+            maxAmountRequired: "5000",
+          },
+        },
+      ],
+    };
+
+    let last = null;
+    const $ = (id) => document.getElementById(id);
+
+    function run() {
+      let doc;
+      try {
+        doc = JSON.parse($("input").value);
+      } catch {
+        $("out").textContent = "Invalid JSON";
+        return;
+      }
+      const normalized = normalizeDocument(doc, { baseUrl: $("base").value });
+      last = buildDeployManifest(normalized);
+      $("out").textContent = JSON.stringify(
+        { warnings: normalized.warnings, manifest: last },
+        null,
+        2,
+      );
+    }
+
+    $("run").addEventListener("click", run);
+    $("sample").addEventListener("click", () => {
+      $("input").value = JSON.stringify(sample, null, 2);
+      run();
+    });
+    $("dl").addEventListener("click", () => {
+      if (!last) run();
+      if (!last) return;
+      const blob = new Blob([JSON.stringify(last, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "normalized-manifest.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    $("input").value = JSON.stringify(sample, null, 2);
+    run();
+  </script>
+</body>
+</html>

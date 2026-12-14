@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>x402 Catalog Sheet · Lvl X</title>
+  <meta name="description" content="Build a multi-SKU x402 catalog: pay links, registry JSON, and agent marketplace markdown. No wallet required." />
+  <style>
+    :root {
+      --navy: #1b365d;
+      --gold: #c4a35a;
+      --paper: #f6f1e8;
+      --ink: #1a1a1a;
+      --muted: #5c5348;
+      --border: #ddd4c4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 22px 18px;
+    }
+    header span { color: var(--gold); }
+    header h1 { margin: 6px 0 0; font-size: 1.35rem; font-weight: normal; }
+    .layout {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 22px 16px 56px;
+      display: grid;
+      gap: 20px;
+    }
+    @media (min-width: 900px) {
+      .layout { grid-template-columns: 1fr 1fr; align-items: start; }
+      .span-2 { grid-column: 1 / -1; }
+    }
+    section {
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 18px;
+    }
+    h2 { margin: 0 0 12px; font-size: 1.05rem; color: var(--navy); }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 12px 0 4px;
+    }
+    label:first-of-type { margin-top: 0; }
+    input, select, textarea {
+      width: 100%;
+      font: inherit;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      background: #fffdf8;
+    }
+    table.products {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      margin-top: 10px;
+    }
+    table.products th, table.products td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+    }
+    table.products input, table.products select {
+      padding: 4px 6px;
+      font-size: 0.8rem;
+    }
+    button {
+      cursor: pointer;
+      font: inherit;
+      padding: 10px 14px;
+      border: none;
+      background: var(--navy);
+      color: #fff;
+      margin-top: 12px;
+    }
+    button.secondary {
+      background: transparent;
+      color: var(--navy);
+      border: 1px solid var(--navy);
+      margin-left: 8px;
+    }
+    button.danger {
+      background: #6b2c2c;
+      margin-left: 4px;
+      padding: 6px 10px;
+      margin-top: 0;
+      font-size: 0.75rem;
+    }
+    button:hover { filter: brightness(1.08); }
+    pre {
+      margin: 0;
+      padding: 12px;
+      font-size: 0.72rem;
+      overflow: auto;
+      max-height: 240px;
+      background: #1a1a1a;
+      color: #e8e4dc;
+      border: 1px solid #333;
+    }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .tabs button { margin-top: 0; padding: 6px 12px; font-size: 0.85rem; }
+    .tabs button.active { background: var(--gold); color: var(--ink); }
+    .cta {
+      border-left: 4px solid var(--gold);
+      padding-left: 12px;
+    }
+    .cta a { color: var(--navy); font-weight: bold; }
+    footer { font-size: 0.8rem; color: var(--muted); }
+    .hint { font-size: 0.8rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>Lvl X · free tool · <span>catalog before you list</span></div>
+    <h1>x402 Catalog Sheet — multi-SKU pay links &amp; registry export</h1>
+  </header>
+
+  <div class="layout">
+    <section>
+      <h2>Merchant defaults</h2>
+      <label for="pay_base">Pay URL base</label>
+      <input id="pay_base" type="url" value="https://lvlltd.com/api/pay" spellcheck="false" />
+
+      <label for="pay_to">Default receive address (all rows)</label>
+      <input id="pay_to" type="text" placeholder="Solana or Base USDC wallet" spellcheck="false" />
+
+      <label for="origin">API origin (402 resource preview)</label>
+      <input id="origin" type="url" value="https://api.yourbrand.example" spellcheck="false" />
+
+      <button type="button" id="load_sample">Load 3-sample catalog</button>
+    </section>
+
+    <section>
+      <h2>Products</h2>
+      <p class="hint">Slug becomes <code>x402:your-slug</code> and <code>?skill=</code> on the pay URL.</p>
+      <div style="overflow-x:auto">
+        <table class="products" id="product_table">
+          <thead>
+            <tr>
+              <th>Slug</th>
+              <th>Title</th>
+              <th>USD</th>
+              <th>Network</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="product_body"></tbody>
+        </table>
+      </div>
+      <button type="button" id="add_row">Add row</button>
+    </section>
+
+    <section class="span-2">
+      <h2>Live preview</h2>
+      <div id="preview_table"></div>
+    </section>
+
+    <section class="span-2">
+      <h2>Export</h2>
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab active" data-tab="registry">Registry JSON</button>
+        <button type="button" class="tab" data-tab="agents">AGENTS.md</button>
+        <button type="button" class="tab" data-tab="accepts">402 accepts</button>
+        <button type="button" class="tab" data-tab="html">HTML table</button>
+      </div>
+      <pre id="export_pre" aria-live="polite"></pre>
+      <button type="button" id="copy_export">Copy</button>
+      <button type="button" class="secondary" id="download_export">Download file</button>
+      <button type="button" class="secondary" id="download_rows">Download rows.json</button>
+    </section>
+
+    <section class="span-2 cta">
+      <h2>Next: ship the catalog</h2>
+      <p>
+        This sheet lists SKUs and pay URLs. If buyers never see the list, fix distribution first —
+        <a href="../../presell/index.html">Ten Send</a> ($19) is ten outbound asks with a kill rule, same day after payment.
+      </p>
+      <footer>Lvl X · Joseph Taylor · Public tool · Verify payTo on-chain before selling.</footer>
+    </section>
+  </div>
+
+  <script type="module">
+    import {
+      buildRegistry,
+      renderAgentsMarkdown,
+      renderHtmlTable,
+      buildAcceptsManifest,
+    } from "./lib/catalog.mjs";
+
+    const $ = (id) => document.getElementById(id);
+    let activeTab = "registry";
+
+    const SAMPLE = [
+      { slug: "agent-x402-first-buy", title: "Agent x402 First Buy", usd: 0.005, network: "eip155:8453" },
+      { slug: "seller-agent", title: "Seller Agent", usd: 0.099, network: "eip155:8453" },
+      { slug: "api-boost-pack", title: "API Boost Pack", usd: 0.25, network: "solana-mainnet" },
+    ];
+
+    function readRows() {
+      const payBase = $("pay_base").value;
+      const payTo = $("pay_to").value;
+      const rows = [];
+      $("product_body").querySelectorAll("tr").forEach((tr) => {
+        const slug = tr.querySelector("[data-field=slug]")?.value;
+        const title = tr.querySelector("[data-field=title]")?.value;
+        const usd = Number(tr.querySelector("[data-field=usd]")?.value);
+        const network = tr.querySelector("[data-field=network]")?.value;
+        if (!slug?.trim()) return;
+        rows.push({ slug, title, usd, network, payBase, payTo });
+      });
+      return rows;
+    }
+
+    function addRow(data = { slug: "", title: "", usd: 0.099, network: "eip155:8453" }) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input data-field="slug" value="${escapeAttr(data.slug)}" placeholder="my-skill" /></td>
+        <td><input data-field="title" value="${escapeAttr(data.title)}" placeholder="Display name" /></td>
+        <td><input data-field="usd" type="number" min="0" step="0.001" value="${data.usd}" /></td>
+        <td>
+          <select data-field="network">
+            <option value="eip155:8453" ${data.network === "eip155:8453" ? "selected" : ""}>Base</option>
+            <option value="solana-mainnet" ${data.network === "solana-mainnet" ? "selected" : ""}>Solana</option>
+          </select>
+        </td>
+        <td><button type="button" class="danger remove">Remove</button></td>
+      `;
+      tr.querySelector(".remove").addEventListener("click", () => {
+        tr.remove();
+        recalc();
+      });
+      tr.querySelectorAll("input, select").forEach((el) => el.addEventListener("input", recalc));
+      $("product_body").appendChild(tr);
+    }
+
+    function escapeAttr(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;");
+    }
+
+    function recalc() {
+      const rows = readRows();
+      const registry = buildRegistry(rows);
+      $("preview_table").innerHTML = registry.item_count
+        ? renderHtmlTable(registry)
+        : "<p class=\"hint\">Add at least one product row.</p>";
+
+      let text;
+      if (activeTab === "registry") text = JSON.stringify(registry, null, 2);
+      else if (activeTab === "agents") text = renderAgentsMarkdown(registry);
+      else if (activeTab === "accepts") {
+        text = JSON.stringify(buildAcceptsManifest(registry, $("origin").value), null, 2);
+      } else text = renderHtmlTable(registry);
+
+      $("export_pre").textContent = text;
+      window.__exportPayload = { registry, rows, text, activeTab };
+    }
+
+    document.querySelectorAll(".tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeTab = btn.dataset.tab;
+        recalc();
+      });
+    });
+
+    ["pay_base", "pay_to", "origin"].forEach((id) => $(id).addEventListener("input", recalc));
+
+    $("add_row").addEventListener("click", () => {
+      addRow();
+      recalc();
+    });
+
+    $("load_sample").addEventListener("click", () => {
+      $("product_body").innerHTML = "";
+      for (const row of SAMPLE) addRow(row);
+      recalc();
+    });
+
+    $("copy_export").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText($("export_pre").textContent);
+        $("copy_export").textContent = "Copied";
+        setTimeout(() => { $("copy_export").textContent = "Copy"; }, 1500);
+      } catch {
+        $("copy_export").textContent = "Select & copy";
+      }
+    });
+
+    function download(name, content, type) {
+      const blob = new Blob([content], { type });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    $("download_export").addEventListener("click", () => {
+      recalc();
+      const tab = window.__exportPayload?.activeTab || "registry";
+      const text = $("export_pre").textContent;
+      const names = {
+        registry: "x402-catalog-registry.json",
+        agents: "AGENTS-catalog-snippet.md",
+        accepts: "x402-accepts-preview.json",
+        html: "x402-catalog-table.html",
+      };
+      const types = {
+        registry: "application/json",
+        agents: "text/markdown",
+        accepts: "application/json",
+        html: "text/html",
+      };
+      download(names[tab] || "export.txt", text, types[tab] || "text/plain");
+    });
+
+    $("download_rows").addEventListener("click", () => {
+      const payload = {
+        payBase: $("pay_base").value,
+        payTo: $("pay_to").value,
+        products: readRows().map(({ slug, title, usd, network }) => ({ slug, title, usd, network })),
+      };
+      download("catalog-rows.json", JSON.stringify(payload, null, 2), "application/json");
+    });
+
+    addRow();
+    recalc();
+  </script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>x402 Scout Report · Lvl X</title>
+  <meta name="description" content="Paste probe JSON, get a scored x402 readiness audit you can sell or attach to RFIs." />
+  <style>
+    :root { --navy:#1b365d; --gold:#c4a35a; --paper:#f6f1e8; --ink:#1a1a1a; --muted:#5c5348; --border:#ddd4c4; --ok:#1a5c45; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: Georgia, serif; background: var(--paper); color: var(--ink); line-height:1.45; }
+    header { background: var(--navy); color:#fff; padding:22px 18px; }
+    header span { color: var(--gold); }
+    header h1 { margin:6px 0 0; font-size:1.3rem; font-weight:normal; }
+    .wrap { max-width:920px; margin:0 auto; padding:20px 16px 48px; display:grid; gap:16px; }
+    @media (min-width:800px) { .wrap { grid-template-columns:1fr 1fr; } .span-2 { grid-column:1/-1; } }
+    section { background:#fff; border:1px solid var(--border); padding:16px; }
+    h2 { margin:0 0 8px; font-size:1rem; color:var(--navy); }
+    label { font-size:0.85rem; color:var(--muted); display:block; margin:8px 0 4px; }
+    textarea { width:100%; font: inherit; padding:8px; border:1px solid var(--border); min-height:140px; }
+    input { width:100%; font:inherit; padding:8px; border:1px solid var(--border); }
+    button { cursor:pointer; font:inherit; padding:10px 14px; border:none; background:var(--navy); color:#fff; margin:8px 8px 0 0; }
+    button.secondary { background:#5c5348; }
+    .grade { font-size:2.2rem; color:var(--navy); }
+    .score-ok { color:var(--ok); }
+    ul { margin:8px 0; padding-left:1.2rem; }
+    pre { font-size:0.72rem; overflow:auto; max-height:240px; background:#f0ebe0; padding:10px; border:1px solid var(--border); }
+    a { color:var(--navy); }
+    .hint { font-size:0.8rem; color:var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>Lvl X · <span>paid audit wedge</span></div>
+    <h1>Turn a 402 probe into a client-ready scorecard — $0 to generate.</h1>
+  </header>
+  <div class="wrap">
+    <section>
+      <h2>Probe JSON</h2>
+      <p class="hint">Paste output from any HTTP 402 probe (status, url, accepts[]). No network calls from this page.</p>
+      <label for="url">Target URL (optional, for report header)</label>
+      <input id="url" type="url" placeholder="https://api.vendor.com/v1/run" />
+      <label for="json">JSON</label>
+      <textarea id="json" placeholder='{"status":402,"accepts":[...]}'></textarea>
+      <button type="button" id="score_btn">Score &amp; preview</button>
+      <button type="button" class="secondary" id="sample_btn">Load sample</button>
+    </section>
+    <section>
+      <h2>Result</h2>
+      <div class="grade" id="grade">—</div>
+      <p id="score_line" class="hint"></p>
+      <ul id="findings"></ul>
+      <button type="button" id="dl_md">Download report.md</button>
+      <button type="button" class="secondary" id="copy_md">Copy Markdown</button>
+    </section>
+    <section class="span-2">
+      <h2>Markdown preview</h2>
+      <pre id="md_out" aria-live="polite"></pre>
+    </section>
+    <section class="span-2">
+      <h2>Sell this</h2>
+      <p class="hint">
+        Charge for <strong>x402 readiness audits</strong> to sponsors, API vendors, or RFIs — deliver <code>report.md</code> + lint snapshot.
+        Pair with <a href="../x402-price-sheet/index.html">Price Sheet</a> (economics) and Accepts Composer on PR #4 (manifests).
+        No buyers? <a href="../../presell/index.html">Ten Send</a> ($19).
+      </p>
+    </section>
+  </div>
+  <script type="module">
+    import { scoreProbe, renderMarkdown } from "./lib/score.mjs";
+
+    const $ = (id) => document.getElementById(id);
+    const SAMPLE = {
+      status: 402,
+      accepts: [
+        {
+          scheme: "exact",
+          network: "base",
+          maxAmountRequired: "105000",
+          resource: "https://api.example.com/v1/run",
+          description: "Paid inference",
+          payTo: "0x3a475Fb136F6D4Ba10727f2011a36D1d4a099149B",
+          asset: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          maxTimeoutSeconds: 120,
+        },
+      ],
+    };
+
+    function run() {
+      let probe;
+      try {
+        probe = JSON.parse($("json").value.trim());
+      } catch (e) {
+        $("grade").textContent = "!";
+        $("score_line").textContent = e.message;
+        return;
+      }
+      const url = $("url").value.trim();
+      if (url) probe.url = url;
+      const result = scoreProbe(probe);
+      window.__result = result;
+      $("grade").textContent = result.grade;
+      $("grade").className = "grade " + (result.score >= 70 ? "score-ok" : "");
+      $("score_line").textContent = `${result.score}/100 · ${result.meta.networks.join(", ") || "no rails"}`;
+      $("findings").innerHTML = result.findings
+        .map((f) => `<li>${f.ok ? "✓" : "✗"} ${f.text}</li>`)
+        .join("");
+      const md = renderMarkdown(result, { auditor: "Lvl X (browser)" });
+      window.__md = md;
+      $("md_out").textContent = md;
+    }
+
+    $("score_btn").addEventListener("click", run);
+    $("sample_btn").addEventListener("click", () => {
+      $("json").value = JSON.stringify(SAMPLE, null, 2);
+      run();
+    });
+    $("dl_md").addEventListener("click", () => {
+      if (!window.__md) run();
+      const blob = new Blob([window.__md], { type: "text/markdown" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "x402-readiness-report.md";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+    $("copy_md").addEventListener("click", async () => {
+      if (!window.__md) run();
+      try {
+        await navigator.clipboard.writeText(window.__md);
+        $("copy_md").textContent = "Copied";
+        setTimeout(() => { $("copy_md").textContent = "Copy Markdown"; }, 1200);
+      } catch { /* noop */ }
+    });
+  </script>
+</body>
+</html>

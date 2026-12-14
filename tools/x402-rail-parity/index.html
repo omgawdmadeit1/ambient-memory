@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>x402 Rail Parity · Lvl X</title>
+  <meta name="description" content="Lint Solana and Base USDC accepts for matching amounts and resources. No wallet required." />
+  <style>
+    :root {
+      --navy: #1b365d;
+      --gold: #c4a35a;
+      --paper: #f6f1e8;
+      --ink: #1a1a1a;
+      --muted: #5c5348;
+      --ok: #1a5c45;
+      --fail: #8b2e2e;
+      --border: #ddd4c4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 22px 18px;
+    }
+    header span { color: var(--gold); }
+    header h1 { margin: 6px 0 0; font-size: 1.35rem; font-weight: normal; }
+    .layout {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 22px 16px 56px;
+      display: grid;
+      gap: 18px;
+    }
+  @media (min-width: 820px) {
+      .layout { grid-template-columns: 1fr 1fr; }
+      .span-2 { grid-column: 1 / -1; }
+    }
+    section {
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 18px;
+    }
+    h2 { margin: 0 0 10px; font-size: 1.05rem; color: var(--navy); }
+    textarea {
+      width: 100%;
+      min-height: 220px;
+      font-family: ui-monospace, monospace;
+      font-size: 0.8rem;
+      padding: 10px;
+      border: 1px solid var(--border);
+    }
+    button {
+      margin-top: 10px;
+      background: var(--navy);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      cursor: pointer;
+      font: inherit;
+    }
+    button.secondary { background: var(--muted); }
+    .score {
+      font-size: 1.4rem;
+      margin: 0 0 8px;
+    }
+    .pass { color: var(--ok); }
+    .fail { color: var(--fail); }
+    ul { margin: 8px 0; padding-left: 1.2rem; }
+    li.error { color: var(--fail); }
+    li.warn { color: #7a5a20; }
+    footer {
+      font-size: 0.85rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+    footer a { color: var(--navy); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>Lvl X · <span>payment rails</span></div>
+    <h1>x402 Rail Parity</h1>
+  </header>
+  <main class="layout">
+    <section class="span-2">
+      <h2>Paste 402 JSON or probe export</h2>
+      <textarea id="input" spellcheck="false" placeholder='{ "accepts": [ ... ] }'></textarea>
+      <button type="button" id="analyze">Analyze parity</button>
+      <button type="button" class="secondary" id="sample">Load sample dual-rail</button>
+    </section>
+    <section>
+      <h2>Score</h2>
+      <p class="score" id="score">—</p>
+      <ul id="summary"></ul>
+    </section>
+    <section>
+      <h2>Issues</h2>
+      <ul id="issues"></ul>
+      <button type="button" class="secondary" id="download">Download parity-manifest.json</button>
+    </section>
+    <section class="span-2 footer">
+      <p>
+        Read-only linter — no network, no wallet. Pair with
+        <a href="../x402-price-sheet/">Price Sheet</a> or Accepts Composer on a branch PR.
+        Sales path: <a href="../../presell/index.html">Ten Send presell</a>.
+      </p>
+    </section>
+  </main>
+  <script type="module">
+    import {
+      analyzeParity,
+      buildParityManifest,
+      extractAccepts,
+    } from "./lib/parity.mjs";
+
+    const $ = (id) => document.getElementById(id);
+
+    const SAMPLE = {
+      accepts: [
+        {
+          scheme: "exact",
+          network: "solana-mainnet",
+          asset: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          payTo: "7EqQdEULxWcraVXJm4dT85QqNk6GbmK4eKqmC2yRLTu",
+          maxAmountRequired: "99000",
+          resource: "https://lvlltd.com/api/pay?skill=example",
+        },
+        {
+          scheme: "exact",
+          network: "base",
+          asset: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          payTo: "0x8E51309870394f79574452A52A3c916622f0c4d1",
+          maxAmountRequired: "99000",
+          resource: "https://lvlltd.com/api/pay?skill=example",
+        },
+      ],
+    };
+
+    let lastManifest = null;
+
+    function render(analysis) {
+      const el = $("score");
+      el.textContent = `${analysis.score}/${analysis.maxScore} · ${analysis.passed ? "PASS" : "FAIL"}`;
+      el.className = `score ${analysis.passed ? "pass" : "fail"}`;
+
+      $("summary").replaceChildren(
+        ...analysis.summary.map((t) => {
+          const li = document.createElement("li");
+          li.textContent = t;
+          return li;
+        }),
+      );
+
+      $("issues").replaceChildren(
+        ...(analysis.issues.length
+          ? analysis.issues.map((i) => {
+              const li = document.createElement("li");
+              li.className = i.level;
+              li.textContent = `[${i.level}] ${i.message}`;
+              return li;
+            })
+          : [Object.assign(document.createElement("li"), { textContent: "No issues." })]),
+      );
+    }
+
+    function run() {
+      let payload;
+      try {
+        payload = JSON.parse($("input").value);
+      } catch (e) {
+        $("score").textContent = "Invalid JSON";
+        $("score").className = "score fail";
+        return;
+      }
+      const accepts = extractAccepts(payload);
+      const analysis = analyzeParity(accepts);
+      render(analysis);
+      lastManifest = buildParityManifest(accepts);
+    }
+
+    $("analyze").addEventListener("click", run);
+    $("sample").addEventListener("click", () => {
+      $("input").value = JSON.stringify(SAMPLE, null, 2);
+      run();
+    });
+    $("download").addEventListener("click", () => {
+      run();
+      if (!lastManifest) return;
+      const blob = new Blob([JSON.stringify(lastManifest, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "parity-manifest.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    $("input").value = JSON.stringify(SAMPLE, null, 2);
+    run();
+  </script>
+</body>
+</html>

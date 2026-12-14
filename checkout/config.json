@@ -1,0 +1,18 @@
+{
+  "stripe_account": "acct_1TVJoWE6xjYB5uvs",
+  "stripe_livemode": true,
+  "currency": "usd",
+  "agentmail_research": "lvl-research@agentmail.to",
+  "links": {
+    "research_report": "https://buy.stripe.com/5kQ28rcYN4QS7OP6mtgUM0l",
+    "x402_bundle": "https://buy.stripe.com/28E9AT8Ix2IKeddaCJgUM0k",
+    "games_tip": "https://donate.stripe.com/6oU8wPgaZ0AC7OP8uBgUM0m"
+  },
+  "prices_usd": {
+    "research_report": 29,
+    "x402_bundle": 12,
+    "games_tip_min": 1,
+    "games_tip_max": 25,
+    "games_tip_preset": 3
+  }
+}

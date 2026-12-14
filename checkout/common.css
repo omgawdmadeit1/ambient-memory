@@ -1,0 +1,30 @@
+.checkout-bar {
+  margin: 1.25rem 0 0;
+  padding: 1rem 1.1rem;
+  border: 1px solid #3d5a80;
+  border-radius: 0.75rem;
+  background: rgba(61, 90, 128, 0.12);
+}
+.checkout-bar p {
+  margin: 0.5rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  opacity: 0.9;
+}
+a.btn-buy {
+  display: inline-block;
+  padding: 0.55rem 1rem;
+  border-radius: 0.5rem;
+  background: #635bff;
+  color: #fff !important;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+a.btn-buy:hover { filter: brightness(1.08); }
+a.btn-buy-secondary {
+  background: #243040;
+  border: 1px solid #4d8cff;
+  margin-left: 0.5rem;
+}
+.checkout-honest { color: inherit; }

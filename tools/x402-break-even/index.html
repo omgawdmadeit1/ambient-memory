@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>x402 Break-Even Sheet · Lvl X</title>
+  <meta name="description" content="When does per-call USDC beat your $19 Whop SKU? Break-even calculator for API builders." />
+  <style>
+    :root { --navy:#1b365d; --gold:#c4a35a; --paper:#f6f1e8; --ink:#1a1a1a; --muted:#5c5348; --border:#ddd4c4; --ok:#1a5c45; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: Georgia, serif; background: var(--paper); color: var(--ink); line-height:1.45; }
+    header { background: var(--navy); color:#fff; padding:22px 18px; }
+    header span { color: var(--gold); }
+    h1 { margin:6px 0 0; font-size:1.28rem; font-weight: normal; }
+    .wrap { max-width:880px; margin:0 auto; padding:20px 16px 48px; display:grid; gap:16px; }
+    @media (min-width:760px) { .wrap { grid-template-columns:1fr 1fr; } .span-2 { grid-column:1/-1; } }
+    section { background:#fff; border:1px solid var(--border); padding:18px; }
+    h2 { margin:0 0 10px; font-size:1rem; color:var(--navy); }
+    label { display:block; font-size:0.85rem; color:var(--muted); margin:10px 0 4px; }
+    input, select { width:100%; font:inherit; padding:8px; border:1px solid var(--border); }
+    .stat { font-size:1.6rem; color:var(--navy); margin:6px 0; }
+    .ok { color:var(--ok); }
+    button { cursor:pointer; font:inherit; padding:10px 14px; border:none; background:var(--navy); color:#fff; margin:10px 8px 0 0; }
+    button.secondary { background:#5c5348; }
+    .hint { font-size:0.8rem; color:var(--muted); }
+    pre { font-size:0.75rem; overflow:auto; max-height:200px; background:#f0ebe0; padding:10px; border:1px solid var(--border); }
+    a { color:var(--navy); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>Lvl X · <span>rail choice</span></div>
+    <h1>Whop one-time vs x402 per call — when does micropay win?</h1>
+  </header>
+  <div class="wrap">
+    <section>
+      <h2>Inputs</h2>
+      <label for="lane">Presell lane (one-time)</label>
+      <select id="lane">
+        <option value="19">Ten Send — $19</option>
+        <option value="10">CSV Cleaners — $10</option>
+        <option value="12">Shop order CSV — $12</option>
+        <option value="custom">Custom one-time $</option>
+      </select>
+      <label for="one_time">One-time SKU ($)</label>
+      <input id="one_time" type="number" value="19" min="0" step="1" />
+      <label for="per_call">x402 USDC per paid call</label>
+      <input id="per_call" type="number" value="0.01" min="0" step="0.0001" />
+      <label for="cost">Your provider cost per call ($)</label>
+      <input id="cost" type="number" value="0.002" min="0" step="0.0001" />
+      <label for="volume">Paid API calls per month (estimate)</label>
+      <input id="volume" type="number" value="2500" min="0" step="1" />
+      <label for="sub">Optional subscription ($/mo)</label>
+      <input id="sub" type="number" value="0" min="0" step="1" />
+    </section>
+    <section>
+      <h2>Break-even</h2>
+      <p class="hint">Calls needed so x402 gross = one-time SKU (simplified lifetime).</p>
+      <span class="stat" id="be_calls">—</span>
+      <p class="hint">x402 gross this month</p>
+      <span class="stat" id="x402_gross">—</span>
+      <p class="hint">x402 profit after provider cost</p>
+      <span class="stat ok" id="x402_profit">—</span>
+      <p id="rec" class="hint"></p>
+      <button type="button" id="dl_md">Download consult.md</button>
+      <button type="button" class="secondary" id="copy_md">Copy Markdown</button>
+    </section>
+    <section class="span-2">
+      <h2>Recommendation</h2>
+      <pre id="md_preview"></pre>
+    </section>
+    <section class="span-2">
+      <p class="hint">
+        Price the call with <a href="../x402-price-sheet/index.html">Price Sheet</a>.
+        This sheet picks <strong>which rail to push first</strong> — sell the one-pager as strategy consult ($39–$99).
+        Need buyers before volume exists? <a href="../../presell/index.html">Ten Send</a> ($19).
+      </p>
+    </section>
+  </div>
+  <script type="module">
+    import { breakEven, renderConsultMarkdown } from "./lib/calc.mjs";
+
+    const $ = (id) => document.getElementById(id);
+
+    $("lane").addEventListener("change", () => {
+      const v = $("lane").value;
+      if (v !== "custom") $("one_time").value = v;
+      run();
+    });
+
+    function run() {
+      const result = breakEven({
+        oneTimeUsd: Number($("one_time").value),
+        perCallUsd: Number($("per_call").value),
+        callsPerMonth: Number($("volume").value),
+        providerCostPerCall: Number($("cost").value),
+        subscriptionUsd: Number($("sub").value),
+      });
+      window.__result = result;
+      const be = result.break_even_calls.to_match_one_time;
+      $("be_calls").textContent = be != null ? `${be.toLocaleString()} calls` : "—";
+      $("x402_gross").textContent = `$${result.monthly.x402_gross_usd.toFixed(2)} / mo`;
+      $("x402_profit").textContent = `$${result.monthly.x402_profit_usd.toFixed(2)} / mo`;
+      $("rec").textContent = result.recommendation;
+      const md = renderConsultMarkdown(result);
+      window.__md = md;
+      $("md_preview").textContent = md;
+    }
+
+    ["one_time", "per_call", "cost", "volume", "sub"].forEach((id) =>
+      $(id).addEventListener("input", run),
+    );
+
+    $("dl_md").addEventListener("click", () => {
+      run();
+      const blob = new Blob([window.__md], { type: "text/markdown" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "x402-break-even-consult.md";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+    $("copy_md").addEventListener("click", async () => {
+      run();
+      try {
+        await navigator.clipboard.writeText(window.__md);
+        $("copy_md").textContent = "Copied";
+        setTimeout(() => { $("copy_md").textContent = "Copy Markdown"; }, 1200);
+      } catch { /* noop */ }
+    });
+
+    run();
+  </script>
+</body>
+</html>

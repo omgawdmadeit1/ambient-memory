@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>x402 Agent Playbook · Lvl X</title>
+  <meta name="description" content="Paste 402 probe JSON → buyer SKILL, seller SKILL, MCP tool stub. No wallet, no spend." />
+  <style>
+    :root { --navy:#1b365d; --gold:#c4a35a; --paper:#f6f1e8; --ink:#1a1a1a; --muted:#5c5348; --border:#ddd4c4; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: Georgia, serif; background: var(--paper); color: var(--ink); line-height:1.45; }
+    header { background: var(--navy); color:#fff; padding:22px 18px; }
+    header span { color: var(--gold); }
+    header h1 { margin:6px 0 0; font-size:1.3rem; font-weight:normal; }
+    .wrap { max-width:920px; margin:0 auto; padding:20px 16px 48px; display:grid; gap:16px; }
+    @media (min-width:800px) { .wrap { grid-template-columns:1fr 1fr; } .span-2 { grid-column:1/-1; } }
+    section { background:#fff; border:1px solid var(--border); padding:16px; }
+    h2 { margin:0 0 8px; font-size:1rem; color:var(--navy); }
+    label { font-size:0.85rem; color:var(--muted); display:block; margin:8px 0 4px; }
+    textarea { width:100%; font: inherit; padding:8px; border:1px solid var(--border); min-height:120px; }
+    input, select { width:100%; font:inherit; padding:8px; border:1px solid var(--border); }
+    button { cursor:pointer; font:inherit; padding:10px 14px; border:none; background:var(--navy); color:#fff; margin:8px 8px 0 0; }
+    button.secondary { background:#5c5348; }
+    pre { font-size:0.72rem; overflow:auto; max-height:280px; background:#f0ebe0; padding:10px; border:1px solid var(--border); white-space:pre-wrap; }
+    a { color:var(--navy); }
+    .hint { font-size:0.8rem; color:var(--muted); }
+    ol { margin:8px 0; padding-left:1.3rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>Lvl X · <span>agent kit</span></div>
+    <h1>Ship buyer + seller SKILL files for any x402 endpoint — $0, no network from this page.</h1>
+  </header>
+  <div class="wrap">
+    <section>
+      <h2>Input</h2>
+      <p class="hint">HTTP 402 probe JSON, raw 402 body, or `.well-known/x402` with <code>resources[]</code>.</p>
+      <label for="name">Display name</label>
+      <input id="name" type="text" placeholder="Agent x402 First Buy" />
+      <label for="idx">Resource index (catalog JSON)</label>
+      <input id="idx" type="number" value="0" min="0" />
+      <label for="json">JSON</label>
+      <textarea id="json" placeholder='{"status":402,"accepts":[...]}'></textarea>
+      <button type="button" id="gen_btn">Generate playbooks</button>
+      <button type="button" class="secondary" id="sample_btn">Load sample</button>
+    </section>
+    <section>
+      <h2>Dry-run steps</h2>
+      <ol id="steps"></ol>
+      <button type="button" id="dl_buyer">Download buyer SKILL.md</button>
+      <button type="button" id="dl_seller">Download seller SKILL.md</button>
+      <button type="button" class="secondary" id="dl_mcp">Download mcp-tool.json</button>
+    </section>
+    <section class="span-2">
+      <h2>Buyer SKILL.md</h2>
+      <pre id="buyer_out" aria-live="polite"></pre>
+    </section>
+    <section class="span-2">
+      <h2>Seller SKILL.md</h2>
+      <pre id="seller_out"></pre>
+    </section>
+    <section class="span-2">
+      <h2>Sell this</h2>
+      <p class="hint">
+        Productize <strong>installable agent kits</strong> for API vendors: deliver buyer + seller SKILL files and MCP stub from their 402 probe.
+        Pair with <a href="../x402-scout-report/index.html">Scout Report</a> (audit), <a href="../x402-accepts-composer/index.html">Accepts Composer</a> (manifests).
+        No buyers? <a href="../../presell/index.html">Ten Send</a> ($19).
+      </p>
+    </section>
+  </div>
+  <script type="module">
+    import { normalizeInput, renderBundle } from "./lib/playbook.mjs";
+
+    const $ = (id) => document.getElementById(id);
+    let lastBundle = null;
+
+    const SAMPLE = {
+      status: 402,
+      name: "Example paid run",
+      description: "Returns JSON result after USDC settle.",
+      accepts: [
+        {
+          scheme: "exact",
+          network: "base",
+          maxAmountRequired: "99000",
+          resource: "https://api.example.com/v1/run",
+          payTo: "0x8E51309870394f79574452A52A3c916622f0c4d1",
+          asset: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          maxTimeoutSeconds: 600,
+        },
+      ],
+    };
+
+    function download(filename, text, mime = "text/plain") {
+      const blob = new Blob([text], { type: mime });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function generate() {
+      let payload;
+      try {
+        payload = JSON.parse($("json").value);
+      } catch (e) {
+        alert("Invalid JSON");
+        return;
+      }
+      const idx = Number($("idx").value) || 0;
+      const ctx = normalizeInput(payload, {
+        resourceIndex: idx,
+        name: $("name").value.trim() || undefined,
+      });
+      lastBundle = renderBundle(ctx);
+      $("buyer_out").textContent = lastBundle.buyerSkill;
+      $("seller_out").textContent = lastBundle.sellerSkill;
+      $("steps").replaceChildren(
+        ...lastBundle.dryRun.map((s) => {
+          const li = document.createElement("li");
+          li.textContent = s;
+          return li;
+        }),
+      );
+    }
+
+    $("gen_btn").addEventListener("click", generate);
+    $("sample_btn").addEventListener("click", () => {
+      $("json").value = JSON.stringify(SAMPLE, null, 2);
+      $("name").value = SAMPLE.name;
+      generate();
+    });
+    $("dl_buyer").addEventListener("click", () => lastBundle && download("SKILL.buyer.md", lastBundle.buyerSkill));
+    $("dl_seller").addEventListener("click", () => lastBundle && download("SKILL.seller.md", lastBundle.sellerSkill));
+    $("dl_mcp").addEventListener("click", () =>
+      lastBundle && download("mcp-tool.json", JSON.stringify(lastBundle.mcpTool, null, 2), "application/json"),
+    );
+  </script>
+</body>
+</html>

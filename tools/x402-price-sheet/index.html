@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>x402 Price Sheet · Lvl X</title>
+  <meta name="description" content="Turn model cost into USDC per-call pricing and a downloadable x402 payment config. No wallet required." />
+  <style>
+    :root {
+      --navy: #1b365d;
+      --gold: #c4a35a;
+      --paper: #f6f1e8;
+      --ink: #1a1a1a;
+      --muted: #5c5348;
+      --ok: #1a5c45;
+      --border: #ddd4c4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 22px 18px;
+    }
+    header span { color: var(--gold); }
+    header h1 { margin: 6px 0 0; font-size: 1.35rem; font-weight: normal; }
+  .layout {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 22px 16px 56px;
+      display: grid;
+      gap: 20px;
+    }
+    @media (min-width: 800px) {
+      .layout { grid-template-columns: 1fr 1fr; align-items: start; }
+      .span-2 { grid-column: 1 / -1; }
+    }
+    section {
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 18px;
+    }
+    h2 { margin: 0 0 12px; font-size: 1.05rem; color: var(--navy); }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 12px 0 4px;
+    }
+    label:first-of-type { margin-top: 0; }
+    input, select, textarea {
+      width: 100%;
+      font: inherit;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      background: #fffdf8;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat {
+      font-size: 1.75rem;
+      color: var(--navy);
+      margin: 4px 0;
+    }
+    .hint { font-size: 0.8rem; color: var(--muted); }
+    button {
+      cursor: pointer;
+      font: inherit;
+      padding: 10px 14px;
+      border: none;
+      background: var(--navy);
+      color: #fff;
+      margin-top: 12px;
+    }
+    button.secondary {
+      background: transparent;
+      color: var(--navy);
+      border: 1px solid var(--navy);
+      margin-left: 8px;
+    }
+    button:hover { filter: brightness(1.08); }
+    pre {
+      margin: 0;
+      padding: 12px;
+      font-size: 0.72rem;
+      overflow: auto;
+      max-height: 280px;
+      background: #1a1a1a;
+      color: #e8e4dc;
+      border: 1px solid #333;
+    }
+    .cta {
+      border-left: 4px solid var(--gold);
+      padding-left: 12px;
+    }
+    .cta a { color: var(--navy); font-weight: bold; }
+    footer { font-size: 0.8rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>Lvl X · free tool · <span>price before you ship</span></div>
+    <h1>x402 Price Sheet — model cost → USDC per call</h1>
+  </header>
+
+  <div class="layout">
+    <section>
+      <h2>Your costs</h2>
+      <label for="model">Pricing model</label>
+      <select id="model">
+        <option value="per_call">Flat cost per API call (USD)</option>
+        <option value="tokens">Tokens (input + output per 1M)</option>
+      </select>
+
+      <div id="per_call_fields">
+        <label for="cost_per_call">Provider cost per call (USD)</label>
+        <input id="cost_per_call" type="number" min="0" step="0.0001" value="0.002" />
+      </div>
+
+      <div id="token_fields" hidden>
+        <div class="row">
+          <div>
+            <label for="tokens_in">Typical input tokens</label>
+            <input id="tokens_in" type="number" min="0" step="1" value="1200" />
+          </div>
+          <div>
+            <label for="tokens_out">Typical output tokens</label>
+            <input id="tokens_out" type="number" min="0" step="1" value="400" />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="price_in_m">$/1M input tokens</label>
+            <input id="price_in_m" type="number" min="0" step="0.01" value="3" />
+          </div>
+          <div>
+            <label for="price_out_m">$/1M output tokens</label>
+            <input id="price_out_m" type="number" min="0" step="0.01" value="15" />
+          </div>
+        </div>
+      </div>
+
+      <label for="margin">Gross margin (%)</label>
+      <input id="margin" type="number" min="0" max="95" step="1" value="70" />
+
+      <label for="volume">Paid calls per day (estimate)</label>
+      <input id="volume" type="number" min="0" step="1" value="50" />
+    </section>
+
+    <section>
+      <h2>Retail price</h2>
+      <p class="hint">Cost ÷ (1 − margin). Rounded up to a clean micropayment tier.</p>
+      <div class="stat" id="retail_usd">—</div>
+      <p class="hint">USDC (6 decimals) per request</p>
+      <div class="stat" id="retail_usdc">—</div>
+      <p class="hint">Lamports-style atomic units for x402 <code>maxAmountRequired</code></p>
+      <div class="stat" id="atomic" style="font-size:1.1rem;font-family:ui-monospace,monospace">—</div>
+      <p class="hint">Gross profit at your volume</p>
+      <div class="stat" id="daily_profit" style="font-size:1.25rem">—</div>
+    </section>
+
+    <section>
+      <h2>On-chain config</h2>
+      <label for="pay_to">Solana USDC receive address (optional)</label>
+      <input id="pay_to" type="text" placeholder="Your wallet — fills payTo in export" spellcheck="false" />
+
+      <label for="resource">Protected API URL</label>
+      <input id="resource" type="url" placeholder="https://your-api.example/v1/run" />
+
+      <label for="desc">Payment description</label>
+      <input id="desc" type="text" value="One AI inference call" maxlength="120" />
+    </section>
+
+    <section>
+      <h2>402 response snippet</h2>
+      <p class="hint">Return HTTP 402 with this body before serving paid work.</p>
+      <pre id="snippet" aria-live="polite"></pre>
+      <button type="button" id="copy_snippet">Copy snippet</button>
+      <button type="button" class="secondary" id="download_json">Download x402-pricing.json</button>
+    </section>
+
+    <section class="span-2 cta">
+      <h2>Next: get paid without guessing</h2>
+      <p>
+        This sheet prices the call. If you have an endpoint and zero buyers, the bottleneck is usually distribution — not math.
+        <a href="../../presell/index.html">Ten Send</a> ($19) is the presell lane for ten outbound asks with a kill rule, same day after payment.
+      </p>
+      <footer>Lvl X · Joseph Taylor · Tool is public; no account · Not financial advice.</footer>
+    </section>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    const TIERS_USD = [0.0005, 0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.25, 0.5, 1];
+
+    function roundTier(raw) {
+      if (raw <= 0) return TIERS_USD[0];
+      for (const t of TIERS_USD) {
+        if (t >= raw) return t;
+      }
+      return Math.ceil(raw * 100) / 100;
+    }
+
+    function usdToAtomic(usd) {
+      return String(Math.ceil(usd * 1_000_000));
+    }
+
+    function costPerCall() {
+      const model = $("model").value;
+      if (model === "per_call") {
+        return Math.max(0, Number($("cost_per_call").value) || 0);
+      }
+      const tin = Math.max(0, Number($("tokens_in").value) || 0);
+      const tout = Math.max(0, Number($("tokens_out").value) || 0);
+      const pin = Math.max(0, Number($("price_in_m").value) || 0);
+      const pout = Math.max(0, Number($("price_out_m").value) || 0);
+      return (tin / 1e6) * pin + (tout / 1e6) * pout;
+    }
+
+    function buildExport(retailUsd, atomic, payTo, resource, desc) {
+      const payToVal = payTo.trim() || "REPLACE_WITH_SOLANA_USDC_WALLET";
+      const resourceVal = resource.trim() || "https://api.example.com/v1/run";
+      return {
+        version: "lvl-x-x402-1",
+        generated_at: new Date().toISOString(),
+        retail: {
+          usd_per_request: retailUsd,
+          usdc_atomic: atomic,
+        },
+        economics: {
+          provider_cost_usd: costPerCall(),
+          gross_margin_percent: Number($("margin").value) || 0,
+          estimated_daily_calls: Number($("volume").value) || 0,
+        },
+        x402: {
+          http_status: 402,
+          accepts: [
+            {
+              scheme: "exact",
+              network: "solana-mainnet",
+              maxAmountRequired: atomic,
+              resource: resourceVal,
+              description: desc.trim() || "Paid API call",
+              mimeType: "application/json",
+              payTo: payToVal,
+              maxTimeoutSeconds: 120,
+            },
+          ],
+        },
+        notes: [
+          "USDC on Solana uses 6 decimals; maxAmountRequired is the smallest unit string.",
+          "Point resource at the URL clients must pay to access.",
+          "Verify payTo is a USDC token account that can receive transfers.",
+        ],
+      };
+    }
+
+    function recalc() {
+      const marginPct = Math.min(95, Math.max(0, Number($("margin").value) || 0));
+      const cost = costPerCall();
+      const rawRetail = marginPct >= 95 ? cost * 20 : cost / (1 - marginPct / 100);
+      const retail = roundTier(rawRetail);
+      const atomic = usdToAtomic(retail);
+      const vol = Math.max(0, Number($("volume").value) || 0);
+      const profit = (retail - cost) * vol;
+
+      $("retail_usd").textContent = `$${retail.toFixed(retail < 0.01 ? 4 : 2)} / call`;
+      $("retail_usdc").textContent = `${retail.toFixed(6)} USDC`;
+      $("atomic").textContent = atomic;
+      $("daily_profit").textContent = `$${profit.toFixed(2)} / day (est.)`;
+
+      const payTo = $("pay_to").value;
+      const resource = $("resource").value;
+      const desc = $("desc").value;
+      const payload = buildExport(retail, atomic, payTo, resource, desc);
+      $("snippet").textContent = JSON.stringify({ x402Version: 1, accepts: payload.x402.accepts }, null, 2);
+      window.__lastExport = payload;
+    }
+
+    $("model").addEventListener("change", () => {
+      const tok = $("model").value === "tokens";
+      $("token_fields").hidden = !tok;
+      $("per_call_fields").hidden = tok;
+      recalc();
+    });
+
+    [
+      "cost_per_call", "tokens_in", "tokens_out", "price_in_m", "price_out_m",
+      "margin", "volume", "pay_to", "resource", "desc",
+    ].forEach((id) => $(id).addEventListener("input", recalc));
+
+    $("copy_snippet").addEventListener("click", async () => {
+      const text = $("snippet").textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        $("copy_snippet").textContent = "Copied";
+        setTimeout(() => { $("copy_snippet").textContent = "Copy snippet"; }, 1500);
+      } catch {
+        $("copy_snippet").textContent = "Select & copy manually";
+      }
+    });
+
+    $("download_json").addEventListener("click", () => {
+      recalc();
+      const blob = new Blob([JSON.stringify(window.__lastExport, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "x402-pricing.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    recalc();
+  </script>
+</body>
+</html>

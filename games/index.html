@@ -36,12 +36,33 @@
     a.card p { margin: 0; color: #9ab0c4; font-size: 0.9rem; line-height: 1.45; }
     .meta { margin-top: 2rem; font-size: 0.8rem; color: #6d8499; }
     .meta a { color: #7eb6ff; }
+    .checkout-bar {
+      margin: 0 0 1.5rem;
+      padding: 1rem 1.1rem;
+      border: 1px solid #243040;
+      border-radius: 0.75rem;
+      background: #121a22;
+    }
+    a.btn-buy {
+      display: inline-block;
+      padding: 0.55rem 1rem;
+      border-radius: 0.5rem;
+      background: #635bff;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .checkout-bar p { margin: 0.5rem 0 0; font-size: 0.82rem; color: #9ab0c4; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <h1>LVL X browser games</h1>
     <p class="lede">Static HTML5 games you can play in the browser or zip for itch.io. Hosted on Joseph Taylor’s GitHub Pages (<code>ambient-memory</code>).</p>
+    <section class="checkout-bar">
+      <a class="btn-buy" href="https://donate.stripe.com/6oU8wPgaZ0AC7OP8uBgUM0m">Tip the games (pay what you want)</a>
+      <p>Live card checkout ($1–$25, default $3). Games stay free; thank-you page links open-source publish trees. No ads or usage claims.</p>
+    </section>
     <div class="grid">
       <a class="card" href="cipher-carousel/">
         <h2>Cipher Carousel</h2>

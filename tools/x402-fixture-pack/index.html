@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>x402 Fixture Pack · Lvl X</title>
+  <meta name="description" content="Download HTTP 402 test fixtures and Postman stubs for paid API integration tests." />
+  <style>
+    :root { --navy:#1b365d; --gold:#c4a35a; --paper:#f6f1e8; --ink:#1a1a1a; --muted:#5c5348; --border:#ddd4c4; }
+    body { margin:0; font-family:Georgia,serif; background:var(--paper); color:var(--ink); line-height:1.45; }
+    header { background:var(--navy); color:#fff; padding:22px 18px; }
+    header span { color:var(--gold); }
+    h1 { margin:6px 0 0; font-size:1.22rem; font-weight:normal; }
+    .wrap { max-width:720px; margin:0 auto; padding:24px 16px 48px; }
+    section { background:#fff; border:1px solid var(--border); padding:18px; margin-bottom:14px; }
+    label { display:block; font-size:0.85rem; color:var(--muted); margin:8px 0 4px; }
+    input { width:100%; font:inherit; padding:8px; border:1px solid var(--border); }
+    button { cursor:pointer; font:inherit; padding:10px 14px; border:none; background:var(--navy); color:#fff; margin:10px 8px 0 0; }
+    ul { font-size:0.9rem; }
+    .hint { font-size:0.8rem; color:var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>Lvl X · <span>QA / integration testing</span></div>
+    <h1>402 JSON fixtures + Postman collection for client integration tests.</h1>
+  </header>
+  <div class="wrap">
+    <section>
+      <label for="resource">Resource URL baked into fixtures</label>
+      <input id="resource" value="https://api.example.com/v1/run" />
+      <button type="button" id="dl_base">Download valid_402_base.json</button>
+      <button type="button" id="dl_dual">Download valid_402_dual_rail.json</button>
+      <button type="button" id="dl_postman">Download Postman collection</button>
+      <p class="hint">Niche: QA mocks — not rails, merchant pricing, scout kits, DevRel docs, or compliance templates.</p>
+    </section>
+    <section>
+      <h2>Included scenarios</h2>
+      <ul id="list"></ul>
+    </section>
+  </div>
+  <script type="module">
+    import { buildFixturePack } from "./lib/fixtures.mjs";
+
+    const $ = (id) => document.getElementById(id);
+
+    function pack() {
+      return buildFixturePack({ resource: $("resource").value.trim() });
+    }
+
+    function dl(name, content) {
+      const blob = new Blob([content], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+    }
+
+    function refresh() {
+      const p = pack();
+      $("list").innerHTML = p.scenarios
+        .map((s) => `<li><code>${s.id}</code> — HTTP ${s.http_status}${s.lint_expect_errors ? " (negative)" : ""}</li>`)
+        .join("");
+      window.__pack = p;
+    }
+
+    $("resource").addEventListener("input", refresh);
+    $("dl_base").addEventListener("click", () => dl("valid_402_base.json", window.__pack.files["fixtures/valid_402_base.json"]));
+    $("dl_dual").addEventListener("click", () => dl("valid_402_dual_rail.json", window.__pack.files["fixtures/valid_402_dual_rail.json"]));
+    $("dl_postman").addEventListener("click", () => {
+      dl("x402-fixtures.postman_collection.json", window.__pack.files["postman/x402-fixtures.postman_collection.json"]);
+    });
+    refresh();
+  </script>
+</body>
+</html>

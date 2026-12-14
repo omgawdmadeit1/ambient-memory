@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>x402 Daily Desk · Lvl X</title>
+  <meta name="description" content="Paste a research job; get the cheaper ready path across Price Sheet, Catalog Sheet, and Docs Kit — $0 assembly planner." />
+  <style>
+    :root { --navy:#1b365d; --gold:#c4a35a; --paper:#f6f1e8; --ink:#1a1a1a; --muted:#5c5348; --border:#ddd4c4; --ok:#1a5c45; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: Georgia, serif; background: var(--paper); color: var(--ink); line-height:1.45; }
+    header { background: var(--navy); color:#fff; padding:22px 18px; }
+    header span { color: var(--gold); }
+    header h1 { margin:6px 0 0; font-size:1.25rem; font-weight:normal; }
+    .wrap { max-width:960px; margin:0 auto; padding:20px 16px 48px; display:grid; gap:16px; }
+    @media (min-width:860px) { .wrap { grid-template-columns:1fr 1fr; } .span-2 { grid-column:1/-1; } }
+    section { background:#fff; border:1px solid var(--border); padding:16px; }
+    h2 { margin:0 0 8px; font-size:1rem; color:var(--navy); }
+    label { font-size:0.85rem; color:var(--muted); display:block; margin:8px 0 4px; }
+    textarea, input, select { width:100%; font: inherit; padding:8px; border:1px solid var(--border); }
+    textarea { min-height:88px; }
+    button { cursor:pointer; font:inherit; padding:10px 14px; border:none; background:var(--navy); color:#fff; margin:8px 8px 0 0; }
+    button.secondary { background:#5c5348; }
+    pre { font-size:0.72rem; overflow:auto; max-height:320px; background:#f0ebe0; padding:10px; border:1px solid var(--border); white-space:pre-wrap; }
+    .pill { display:inline-block; background:#e8e0d0; padding:4px 10px; margin:4px 4px 0 0; font-size:0.8rem; border-radius:999px; }
+    .track { font-size:1.1rem; color:var(--ok); }
+    ol.steps { margin:8px 0; padding-left:1.2rem; }
+    ol.steps li { margin:6px 0; }
+    a { color:var(--navy); }
+    .hint { font-size:0.8rem; color:var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>Lvl X · <span>agent daily desk</span></div>
+    <h1>Research job in → cheaper ready path out (Docs Kit + Catalog + Price Sheet).</h1>
+  </header>
+  <div class="wrap">
+    <section>
+      <h2>Research job</h2>
+      <p class="hint">Same shape as <code>RESEARCH_QUEUE.json</code> candidates, or paste full JSON. No checkout, no spend.</p>
+      <label for="pain">Pain</label>
+      <textarea id="pain" placeholder="Etsy sellers drowning in messy order CSVs"></textarea>
+      <label for="sentence">Sentence / offer</label>
+      <input id="sentence" type="text" placeholder="Drop the Etsy export in. Get a clean sheet. $12." />
+      <label for="score">Score (optional)</label>
+      <input id="score" type="number" min="0" max="25" placeholder="18" />
+      <label for="rail">Preferred rail</label>
+      <select id="rail">
+        <option value="">(auto)</option>
+        <option value="whop">whop / one-time</option>
+        <option value="x402">x402 / per-call</option>
+        <option value="stripe">stripe</option>
+      </select>
+      <label for="sku_count">SKU count (x402)</label>
+      <input id="sku_count" type="number" min="1" max="12" value="1" />
+      <label for="monthly_calls">Est. paid calls / month (0 if unknown)</label>
+      <input id="monthly_calls" type="number" min="0" value="0" />
+      <label for="json_in">Or paste JSON (overrides fields above)</label>
+      <textarea id="json_in" placeholder='{"pain":"…","sentence":"…","score":18,"rail":"whop"}'></textarea>
+      <button type="button" id="plan_btn">Plan path</button>
+      <button type="button" class="secondary" id="sample_btn">Load sample (Lane C)</button>
+    </section>
+    <section>
+      <h2>Cheaper ready path</h2>
+      <p class="track" id="track">—</p>
+      <p id="summary" class="hint"></p>
+      <div id="pills"></div>
+      <h2 style="margin-top:14px">Steps</h2>
+      <ol class="steps" id="steps"></ol>
+      <button type="button" id="dl_json">Download plan.json</button>
+      <button type="button" class="secondary" id="dl_md">Download runbook.md</button>
+    </section>
+    <section class="span-2">
+      <h2>Catalog ideas (export into Catalog Sheet)</h2>
+      <pre id="catalog_out" aria-live="polite">Run a plan to see suggested rows.</pre>
+    </section>
+    <section class="span-2">
+      <h2>Runbook preview</h2>
+      <pre id="md_out"></pre>
+    </section>
+    <section class="span-2">
+      <h2>CLI for agents</h2>
+      <p class="hint"><code>node tools/x402-daily-desk/plan.mjs --job '{"pain":"…","score":18}'</code> — stdout is machine JSON. Pair with shipped tools only; optional steps stay off until probe JSON exists.</p>
+    </section>
+  </div>
+  <script type="module">
+    import { normalizeJob, planPath } from "./lib/route.mjs";
+
+    const $ = (id) => document.getElementById(id);
+    let lastPlan = null;
+
+    function readJob() {
+      const raw = $("json_in").value.trim();
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return parsed.candidates?.[0] ?? parsed;
+      }
+      return {
+        pain: $("pain").value.trim(),
+        sentence: $("sentence").value.trim(),
+        score: $("score").value ? Number($("score").value) : undefined,
+        rail: $("rail").value || undefined,
+        sku_count: Number($("sku_count").value) || 1,
+        monthly_calls: Number($("monthly_calls").value) || 0,
+      };
+    }
+
+    function render(plan) {
+      lastPlan = plan;
+      const c = plan.classification;
+      $("track").textContent = `Track: ${c.track}${c.presell_label ? ` · ${c.presell_label}` : ""}`;
+      $("summary").textContent = plan.cheaper_ready_path;
+      $("pills").innerHTML = [
+        plan.static_tool_cost_usd === 0 ? "$0 static tools" : null,
+        c.presell_one_time_usd != null ? `$${c.presell_one_time_usd} cited presell` : null,
+        plan.skip_tools?.length ? `${plan.skip_tools.length} tools skipped` : null,
+      ]
+        .filter(Boolean)
+        .map((t) => `<span class="pill">${t}</span>`)
+        .join("");
+
+      $("steps").innerHTML = plan.steps
+        .map(
+          (s) =>
+            `<li><strong><a href="../${s.id}/index.html">${s.title}</a></strong>${s.optional ? " (optional)" : ""}<br><span class="hint">${s.role}</span></li>`,
+        )
+        .join("") || "<li class=\"hint\">No steps — hold research or fix score.</li>";
+
+      $("catalog_out").textContent = plan.catalog_ideas
+        ? JSON.stringify(plan.catalog_ideas, null, 2)
+        : "(none for this track)";
+      $("md_out").textContent = plan.runbook_md || "";
+    }
+
+    $("plan_btn").addEventListener("click", () => {
+      try {
+        const job = normalizeJob(readJob());
+        render(planPath(job));
+      } catch (e) {
+        alert(e.message || String(e));
+      }
+    });
+
+    $("sample_btn").addEventListener("click", () => {
+      $("pain").value = "Etsy sellers drowning in messy order CSVs";
+      $("sentence").value = "Drop the Etsy export in. Get a clean sheet. $12.";
+      $("score").value = "18";
+      $("rail").value = "whop";
+      $("json_in").value = "";
+      $("plan_btn").click();
+    });
+
+    function download(name, text, type) {
+      const blob = new Blob([text], { type });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    $("dl_json").addEventListener("click", () => {
+      if (!lastPlan) return;
+      download("daily-desk-plan.json", JSON.stringify(lastPlan, null, 2), "application/json");
+    });
+    $("dl_md").addEventListener("click", () => {
+      if (!lastPlan?.runbook_md) return;
+      download("daily-desk-runbook.md", lastPlan.runbook_md, "text/markdown");
+    });
+  </script>
+</body>
+</html>
