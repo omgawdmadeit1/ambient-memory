@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Agent-readable product list. No reviews or sales counts are claimed.
+# https://omgawdmadeit1.github.io/ambient-memory/llms.txt

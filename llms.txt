@@ -1,0 +1,35 @@
+# lvl X, Inc. digital products
+
+Live card checkout and pay-per-call x402. No reviews, customer counts, or revenue are claimed.
+
+Seller: lvl X, Inc.
+Support: lvl-research@agentmail.to
+Machine catalog: https://omgawdmadeit1.github.io/ambient-memory/catalog.json
+Human catalog: https://omgawdmadeit1.github.io/ambient-memory/shop.html
+
+## Card products (Stripe live)
+
+- Custom AI research report, $29. Question collected at checkout. Email within 24 hours. https://buy.stripe.com/5kQ28rcYN4QS7OP6mtgUM0l
+- x402 developer kit bundle, $12. Static templates. Hosted tools are also free to open. https://buy.stripe.com/28E9AT8Ix2IKeddaCJgUM0k
+- Browser games tip jar, $1 to $25, default $3. Games stay free to play. https://donate.stripe.com/6oU8wPgaZ0AC7OP8uBgUM0m
+- A2A agent card and x402 manifest for one API route, $79, 5 business days. https://buy.stripe.com/9B6aEX6Apdno2uveSZgUM0n
+- AI tool landing page, $99, 48 hours, static HTML zip. https://buy.stripe.com/8x2aEX3od4QS2uvcKRgUM0o
+- x402 endpoint scout report, $49, 24 hours, read-only probe. https://buy.stripe.com/3cI7sL1g5978d9926dgUM0p
+- Support the music, tip only, $1 to $25. Not a file and not a license. https://donate.stripe.com/bJe14ncYN5UWgll6mtgUM0q
+- One track, one use, $15. Non-exclusive license only if music.lvlltd.com credits the title to Joseph Taylor. https://buy.stripe.com/9B600j0c16Z08ST6mtgUM0r
+
+## Whop
+
+Store: https://whop.com/lvlltd/
+- x402 Kits Bundle, $12: https://whop.com/checkout/plan_ivziMYUyZ6Nwa
+- x402 Docs Kit, $5: https://whop.com/checkout/plan_2p6iy9iMROmHR
+- Browser Games Pack, $5: https://whop.com/checkout/plan_FBb4komGMy0uI
+- AI Research Desk, $9: https://whop.com/checkout/plan_GQZG4rSOFrhph
+
+## x402, Base USDC
+
+payTo: 0x0ca0b362088b4f2e21cacdfa3a66a8eb480bd355
+- Paid desk, 0.01 USDC per skill call: https://lvl-paid-desk.vercel.app/.well-known/agent-card.json
+- Public page to markdown, 0.005 USDC: https://lvl-x402-http.vercel.app/page
+- Token snapshot, 0.01 USDC: https://lvl-x402-http.vercel.app/token
+- OpenAPI: https://lvl-x402-http.vercel.app/openapi.json
