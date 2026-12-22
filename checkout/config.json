@@ -9,7 +9,8 @@
     "games_tip": "https://donate.stripe.com/6oU8wPgaZ0AC7OP8uBgUM0m",
     "svc_a2a_x402": "https://buy.stripe.com/9B6aEX6Apdno2uveSZgUM0n",
     "svc_landing_48h": "https://buy.stripe.com/8x2aEX3od4QS2uvcKRgUM0o",
-    "svc_x402_scout": "https://buy.stripe.com/3cI7sL1g5978d9926dgUM0p"
+    "svc_x402_scout": "https://buy.stripe.com/3cI7sL1g5978d9926dgUM0p",
+    "x402_spend_report": "https://buy.stripe.com/3cIaEX5wlgzA7OP26dgUM0L"
   },
   "prices_usd": {
     "research_report": 29,
@@ -17,6 +18,7 @@
     "svc_a2a_x402": 79,
     "svc_landing_48h": 99,
     "svc_x402_scout": 49,
+    "x402_spend_report": 9,
     "games_tip_min": 1,
     "games_tip_max": 25,
     "games_tip_preset": 3
