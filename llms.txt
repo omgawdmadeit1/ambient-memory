@@ -9,6 +9,7 @@ Human catalog: https://omgawdmadeit1.github.io/ambient-memory/shop.html
 
 ## Card products (Stripe live)
 
+- x402 agent spend report, $9. Instant Markdown and zip download. Cited public x402scan and Bazaar data as of December 22, 2026. Those figures are not sales of this report. https://buy.stripe.com/3cIaEX5wlgzA7OP26dgUM0L
 - Custom AI research report, $29. Question collected at checkout. Email within 24 hours. https://buy.stripe.com/5kQ28rcYN4QS7OP6mtgUM0l
 - x402 developer kit bundle, $12. Static templates. Hosted tools are also free to open. https://buy.stripe.com/28E9AT8Ix2IKeddaCJgUM0k
 - Browser games tip jar, $1 to $25, default $3. Games stay free to play. https://donate.stripe.com/6oU8wPgaZ0AC7OP8uBgUM0m

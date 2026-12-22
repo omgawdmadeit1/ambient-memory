@@ -6,6 +6,15 @@
   "currency": "USD",
   "products": [
     {
+      "id": "x402-spend-report",
+      "title": "x402 agent spend report",
+      "price_usd": 9,
+      "checkout": "https://buy.stripe.com/3cIaEX5wlgzA7OP26dgUM0L",
+      "page": "https://omgawdmadeit1.github.io/ambient-memory/tools/ai-entity-market/desk.html",
+      "delivery": "Instant download of Markdown and zip after payment: https://omgawdmadeit1.github.io/ambient-memory/checkout/success-x402-spend-report.html",
+      "notes": "Cited tables from public x402scan pages and the Coinbase x402 Bazaar discovery API, dated December 22, 2026. Those figures are ecosystem aggregates, not sales of this report. No invented usage stats."
+    },
+    {
       "id": "research-report",
       "title": "Custom AI research report",
       "price_usd": 29,
