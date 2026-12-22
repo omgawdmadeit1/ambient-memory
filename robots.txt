@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 
+Sitemap: https://omgawdmadeit1.github.io/ambient-memory/sitemap.xml
+
 # Agent-readable product list. No reviews or sales counts are claimed.
 # https://omgawdmadeit1.github.io/ambient-memory/llms.txt
