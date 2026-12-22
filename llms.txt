@@ -27,6 +27,13 @@ Store: https://whop.com/lvlltd/
 - Browser Games Pack, $5: https://whop.com/checkout/plan_FBb4komGMy0uI
 - AI Research Desk, $9: https://whop.com/checkout/plan_GQZG4rSOFrhph
 
+## Free Hugging Face Spaces
+
+- x402 Payment Requirement Check: https://huggingface.co/spaces/omgawdmadeit/x402-402-check
+- Faster Tools job planner: https://huggingface.co/spaces/omgawdmadeit/faster-tools
+- Offer Bench: https://huggingface.co/spaces/omgawdmadeit/offer-bench
+- Fence Kit: https://huggingface.co/spaces/omgawdmadeit/fence-kit
+
 ## x402, Base USDC
 
 payTo: 0x0ca0b362088b4f2e21cacdfa3a66a8eb480bd355
